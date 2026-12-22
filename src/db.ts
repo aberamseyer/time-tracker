@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS client (
   default_rate_cents INTEGER,
   currency TEXT NOT NULL DEFAULT 'USD',
   archived INTEGER NOT NULL DEFAULT 0,
+  po_number TEXT NOT NULL DEFAULT '',
   user_id INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS task (
@@ -77,6 +78,7 @@ function addColumn(db: Database.Database, table: string, col: string, def: strin
 export function migrate(db: Database.Database): void {
   db.exec(SCHEMA);
   addColumn(db, 'settings', 'invoice_seq', 'INTEGER NOT NULL DEFAULT 0');
+  addColumn(db, 'client', 'po_number', "TEXT NOT NULL DEFAULT ''");
 }
 
 export function seedSettings(db: Database.Database, userId = 1): void {

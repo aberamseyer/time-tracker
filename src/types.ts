@@ -3,7 +3,7 @@ import type { WebSocket } from 'ws';
 export interface UserRow { id: number; username: string; password_hash: string; }
 
 export interface ClientRow {
-  id: number; name: string; address: string;
+  id: number; name: string; address: string; po_number: string;
   default_rate_cents: number | null; currency: string; archived: number; user_id: number;
 }
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { openDb } from '../src/db.js';
+import { migrate, openDb } from '../src/db.js';
 
 test('migrations create all tables (no segment)', () => {
   const db = openDb(':memory:');
@@ -24,4 +24,13 @@ test('only one active session allowed per user', () => {
   assert.throws(() => ins.run(2, 2, 1));
   // Different user can have active session
   ins.run(3, 3, 2);
+});
+test('migrate adds client.po_number to an existing database and is repeatable', () => {
+  const db = openDb(':memory:');
+  db.exec('ALTER TABLE client DROP COLUMN po_number');
+  db.prepare("INSERT INTO client (name, user_id) VALUES ('Acme', 1)").run();
+  migrate(db);
+  migrate(db);
+  const c = db.prepare('SELECT name, po_number FROM client').get();
+  assert.deepEqual({ ...(c as object) }, { name: 'Acme', po_number: '' });
 });

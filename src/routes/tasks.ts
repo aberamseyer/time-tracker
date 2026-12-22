@@ -117,6 +117,7 @@ export function tasksRouter(db: Database.Database, hub: Hub): Router {
       defaultRateCents: rateCents(body.rate),
       currency: ((body.currency as string) || 'USD').trim() || 'USD',
       address: (body.address as string) || '',
+      poNumber: ((body.poNumber as string) || '').trim(),
     }, userId);
     hub.notify(userId, 'changed');
     res.render('partials/client-group', { group: groupOf(id, userId) });

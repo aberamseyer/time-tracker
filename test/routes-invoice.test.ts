@@ -85,3 +85,28 @@ test('POST /invoice uses edited From', async () => {
   assert.match(res.text, /<div class="addr">2 Lane<\/div>/);
   assert.doesNotMatch(res.text, /Me LLC/);
 });
+
+test('client PO number is saved, prefills the invoice form, and can be overridden or cleared per invoice', async () => {
+  const { app, db } = makeApp();
+  const agent = request.agent(app);
+  await login(agent, db);
+  db.prepare("INSERT INTO client (name, user_id) VALUES ('Acme', ?), ('Other', ?)").run(UID, UID);
+  const idOf = (name: string) => (db.prepare('SELECT id FROM client WHERE name = ?').get(name) as { id: number }).id;
+  const clientId = idOf('Acme');
+
+  await agent.post(`/clients/${clientId}`).type('form').send({ name: 'Acme', poNumber: ' PO-42 ' });
+  const edit = await agent.get(`/clients/${clientId}/edit`);
+  assert.match(edit.text, /name="poNumber" value="PO-42"/);
+  const form = await agent.get(`/partials/invoice-form?clientId=${clientId}`);
+  assert.match(form.text, /name="poNumber" type="text" value="PO-42"/);
+  const other = await agent.get(`/partials/invoice-form?clientId=${idOf('Other')}`);
+  assert.match(other.text, /name="poNumber" type="text" value=""/);
+
+  const base = { type: 'week', ps: String(Date.UTC(2026, 8, 14)), clientId: String(clientId), number: '1', date: '2026-09-22' };
+  const overridden = await agent.post('/invoice').type('form').send({ ...base, poNumber: 'PO-99' });
+  assert.match(overridden.text, /PO-99/);
+  const cleared = await agent.post('/invoice').type('form').send({ ...base, poNumber: '' });
+  assert.doesNotMatch(cleared.text, /PO Number/);
+  const stored = db.prepare('SELECT po_number FROM client WHERE id = ?').get(clientId) as { po_number: string };
+  assert.equal(stored.po_number, 'PO-42');
+});

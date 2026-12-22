@@ -104,12 +104,12 @@ export function getClient(db: Database.Database, id: number, userId: number): Cl
 export function updateClient(
   db: Database.Database,
   id: number,
-  { name, defaultRateCents = null, currency = 'USD', address = '' }:
-    { name: string; defaultRateCents?: number | null; currency?: string; address?: string },
+  { name, defaultRateCents = null, currency = 'USD', address = '', poNumber = '' }:
+    { name: string; defaultRateCents?: number | null; currency?: string; address?: string; poNumber?: string },
   userId: number
 ): void {
-  db.prepare('UPDATE client SET name = ?, default_rate_cents = ?, currency = ?, address = ? WHERE id = ? AND user_id = ?')
-    .run(name, defaultRateCents, currency, address, id, userId);
+  db.prepare('UPDATE client SET name = ?, default_rate_cents = ?, currency = ?, address = ?, po_number = ? WHERE id = ? AND user_id = ?')
+    .run(name, defaultRateCents, currency, address, poNumber, id, userId);
 }
 // Hard delete; task.client_id FK is ON DELETE SET NULL, so tasks fall to No client.
 export function deleteClient(db: Database.Database, id: number, userId: number): void {
