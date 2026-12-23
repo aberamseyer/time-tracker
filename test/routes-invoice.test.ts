@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import { makeApp, login } from './helpers.js';
+import { createSession } from '../src/sessions.js';
 
 const UID = 1;
 
@@ -109,4 +110,22 @@ test('client PO number is saved, prefills the invoice form, and can be overridde
   assert.doesNotMatch(cleared.text, /PO Number/);
   const stored = db.prepare('SELECT po_number FROM client WHERE id = ?').get(clientId) as { po_number: string };
   assert.equal(stored.po_number, 'PO-42');
+});
+
+test('POST /invoice hides session dates when hideDates is set', async () => {
+  const { app, db } = makeApp();
+  const agent = request.agent(app);
+  await login(agent, db);
+  db.prepare("INSERT INTO client (name, address, user_id) VALUES ('Acme', '', ?)").run(UID);
+  const clientId = (db.prepare('SELECT id FROM client WHERE user_id = ?').get(UID) as { id: number }).id;
+  db.prepare("INSERT INTO task (name, client_id, user_id) VALUES ('Work', ?, ?)").run(clientId, UID);
+  const taskId = (db.prepare('SELECT id FROM task WHERE user_id = ?').get(UID) as { id: number }).id;
+  createSession(db, { taskId, description: 'batch run', startUtc: Date.UTC(2026, 8, 15, 9), endUtc: Date.UTC(2026, 8, 15, 10), userId: UID });
+  const base = { type: 'week', ps: String(Date.UTC(2026, 8, 15)), clientId: String(clientId), number: '1', date: '2026-09-22' };
+
+  const shown = await agent.post('/invoice').type('form').send(base);
+  assert.match(shown.text, /Sep 15, 2026 · batch run/);
+  const hidden = await agent.post('/invoice').type('form').send({ ...base, hideDates: '1' });
+  assert.match(hidden.text, /batch run/);
+  assert.doesNotMatch(hidden.text, /Sep 15, 2026/);
 });

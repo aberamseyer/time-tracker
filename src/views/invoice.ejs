@@ -25,7 +25,7 @@
         <div class="addr"><%- escapeHtml(invoice.client.address).replace(/\n/g, '<br>') %></div>
       </div>
       <div class="meta-fields">
-        <div><span class="lbl">Date</span><span><%= invoice.date %></span></div>
+        <div><span class="lbl">Invoice Date</span><span><%= invoice.date %></span></div>
         <% if (invoice.poNumber) { %><div><span class="lbl">PO Number</span><span><%= invoice.poNumber %></span></div><% } %>
       </div>
     </section>

@@ -72,6 +72,7 @@ export function invoiceRouter(db: Database.Database, _hub: Hub): Router {
       from: period.from, to: period.to, clientId, taskIds: idsFrom(b.taskId), tagIds: idsFrom(b.tagId),
       rounding: settings.rounding_minutes,
       oneOffs, discountPct: num(b.discountPct), taxPct: num(b.taxPct),
+      hideDates: b.hideDates != null,
     });
     recordInvoiceNumber(db, userId, number);
     res.render('invoice', { invoice, fmtMoney, escapeHtml });

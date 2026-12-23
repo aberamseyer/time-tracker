@@ -15,11 +15,10 @@ export function splitParty(text: string): InvoiceParty {
   return { name: name.trim(), address: rest.join('\n').trim() };
 }
 
-export function sessionLineItem(s: DecoratedSession, rateCents: number): InvoiceLineItem {
-  const start = s.start_utc ?? s.created_at;
-  const date = dateLabel(start);
+export function sessionLineItem(s: DecoratedSession, rateCents: number, hideDates = false): InvoiceLineItem {
+  const date = hideDates ? '' : dateLabel(s.start_utc ?? s.created_at);
   const item = s.task ? s.task.name : (s.description || 'Session');
-  const sub = s.description ? `${date} · ${s.description}` : date;
+  const sub = [date, s.description].filter(Boolean).join(' · ') || undefined;
   return { item, sub, quantity: s.roundedMs / MS_PER_HOUR, rateCents, amountCents: s.earningsCents };
 }
 
@@ -70,10 +69,11 @@ export function buildInvoice(
     rounding: number;
     oneOffs?: { name: string; rateCents: number; quantity: number }[];
     discountPct?: number; taxPct?: number;
+    hideDates?: boolean;
   },
 ): Invoice {
   const sessions = selectInvoiceSessions(db, userId, opts);
-  const lineItems: InvoiceLineItem[] = sessions.map(s => sessionLineItem(s, effectiveRateCents(db, s.task_id, userId)));
+  const lineItems: InvoiceLineItem[] = sessions.map(s => sessionLineItem(s, effectiveRateCents(db, s.task_id, userId), opts.hideDates));
   for (const o of opts.oneOffs ?? []) lineItems.push(oneOffLineItem(o));
   const totals = computeTotals(lineItems, opts.discountPct, opts.taxPct);
   return {

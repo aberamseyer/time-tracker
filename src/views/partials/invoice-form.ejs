@@ -13,9 +13,10 @@
   <label>Bill To <input name="billToName" type="text" value="<%= client.name %>"></label>
   <label>Bill To address <textarea name="billToAddress" rows="4"><%= client.address %></textarea></label>
   <label>Invoice # <input name="number" type="number" value="<%= number %>"></label>
-  <label>Date <input name="date" type="date" value="<%= today %>"></label>
+  <label>Invoice date <input name="date" type="date" value="<%= today %>"></label>
   <label>PO Number <input name="poNumber" type="text" value="<%= client.po_number %>"></label>
   <label>Notes <textarea name="notes"></textarea></label>
+  <label class="toggle"><input name="hideDates" type="checkbox" value="1"><span>Hide session dates</span></label>
   <fieldset class="oneoffs">
     <legend>Extra line items</legend>
     <div class="oo-rows">

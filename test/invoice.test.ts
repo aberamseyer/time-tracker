@@ -30,6 +30,11 @@ test('session line item uses task name, hours, rate, amount', () => {
   assert.equal(li.amountCents, 12800);
 });
 
+test('session line item can hide its date', () => {
+  assert.equal(sessionLineItem(fakeSession({ description: 'batch run' }), 6400, true).sub, 'batch run');
+  assert.equal(sessionLineItem(fakeSession({ description: '' }), 6400, true).sub, undefined);
+});
+
 test('one-off can be negative', () => {
   const li = oneOffLineItem({ name: 'Discount', rateCents: -5000, quantity: 1 });
   assert.equal(li.amountCents, -5000);
