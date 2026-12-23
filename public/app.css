@@ -240,7 +240,6 @@ svg.chart { width:100%; height:auto; background:var(--card); border:1px solid va
 #invoice-dialog { border: none; border-radius: 8px; padding: 1.25rem; max-width: 32rem; width: 90%; }
 #invoice-dialog::backdrop { background: rgba(0,0,0,.4); }
 .invoice-form label { display: block; margin: .5rem 0; }
-.invoice-form input, .invoice-form textarea { width: 100%; }
 .oo-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: .5rem; margin-bottom: .35rem; }
 .invoice-form-actions { display: flex; gap: .5rem; margin-top: .75rem; }
 
