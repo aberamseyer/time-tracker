@@ -256,6 +256,8 @@ svg.chart { width:100%; height:auto; background:var(--card); border:1px solid va
 .invoice-lines thead th:not(:first-child) { text-align: right; }
 .invoice-lines .num { text-align: right; }
 .invoice-lines .sub { font-size: .8rem; color: #666; }
+/* Browsers repeat table-footer-group on every printed page; totals belong only at the end. */
+.invoice-lines tfoot { display: table-row-group; break-inside: avoid; }
 .invoice-lines tfoot .total td { font-weight: 700; border-top: 2px solid #ccc; }
 .lbl { font-size: .8rem; color: #666; }
 .invoice-notes { margin-top: 1.5rem; }
